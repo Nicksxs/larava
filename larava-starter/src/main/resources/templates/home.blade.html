@@ -1,0 +1,19 @@
+@extends('layout')
+
+@section('title'){{ appName }} - Welcome@endsection
+
+@section('heading'){{ appName }}@endsection
+
+@section('content')
+<p>{{ tagline }}</p>
+@if(posts)
+    @foreach(posts as post)
+        <article>
+            <h3>{{ post.title }}</h3>
+            <p>{{ post.body }}</p>
+        </article>
+    @endforeach
+@else
+    <p>No posts yet. Create one via <code>POST /api/posts</code>!</p>
+@endif
+@endsection
