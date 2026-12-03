@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Larava — Laravel for Java 21+ | Virtual Threads Full-Stack Framework</title>
+    <meta name="description" content="Larava is a batteries-included, Laravel-inspired full-stack web framework for Java 21+ powered by Virtual Threads.">
+    <style>
+        :root {
+            --bg: #0b0d12;
+            --surface: #131722;
+            --surface-2: #191f2e;
+            --border: rgba(255, 255, 255, 0.09);
+            --text: #f3f4f6;
+            --muted: #9ca3af;
+            --accent: #ff2d20;
+            --accent-soft: rgba(255, 45, 32, 0.14);
+            --accent-hover: #ff453a;
+            --code-bg: #0d1117;
+            --green: #34d399;
+            --radius: 14px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+            background: radial-gradient(circle at 50% -10%, rgba(255, 45, 32, 0.16), transparent 45%), var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; text-decoration: none; }
+
+        .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+        /* Navbar */
+        nav {
+            position: sticky; top: 0; z-index: 50;
+            backdrop-filter: blur(14px);
+            background: rgba(11, 13, 18, 0.78);
+            border-bottom: 1px solid var(--border);
+        }
+        .nav-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            height: 68px;
+        }
+        .brand {
+            display: flex; align-items: center; gap: 10px;
+            font-weight: 800; font-size: 20px; letter-spacing: -0.02em;
+        }
+        .brand-mark {
+            width: 32px; height: 32px; border-radius: 9px;
+            background: linear-gradient(135deg, #ff2d20, #ff6b4a);
+            display: grid; place-items: center; font-weight: 900; color: #fff; font-size: 16px;
+            box-shadow: 0 6px 20px rgba(255, 45, 32, 0.35);
+        }
+        .nav-links { display: flex; align-items: center; gap: 24px; font-size: 14px; color: var(--muted); }
+        .nav-links a:hover { color: var(--text); }
+        .lang-btn {
+            background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+            padding: 6px 12px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+        }
+        .lang-btn:hover { border-color: rgba(255, 255, 255, 0.25); }
+
+        /* Hero */
+        .hero { padding: 88px 0 64px; text-align: center; }
+        .pill {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 6px 14px; border-radius: 999px;
+            background: var(--accent-soft); border: 1px solid rgba(255, 45, 32, 0.32);
+            color: #ff857a; font-size: 13px; font-weight: 600; margin-bottom: 24px;
+        }
+        .hero h1 {
+            font-size: clamp(36px, 6vw, 62px);
+            font-weight: 850; letter-spacing: -0.03em; line-height: 1.12;
+            max-width: 860px; margin: 0 auto 20px;
+        }
+        .hero h1 span {
+            background: linear-gradient(90deg, #ff2d20, #ff7a59);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+        }
+        .hero p {
+            font-size: clamp(16px, 2vw, 19px); color: var(--muted);
+            max-width: 680px; margin: 0 auto 34px;
+        }
+        .cta-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-bottom: 34px; }
+        .btn {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 13px 24px; border-radius: 10px; font-weight: 600; font-size: 15px;
+            transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+        .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 10px 28px rgba(255, 45, 32, 0.28); }
+        .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+        .btn-secondary { background: var(--surface); border: 1px solid var(--border); color: var(--text); }
+        .btn-secondary:hover { border-color: rgba(255, 255, 255, 0.28); transform: translateY(-1px); }
+
+        .cmd-box {
+            display: inline-flex; align-items: center; gap: 14px;
+            background: var(--code-bg); border: 1px solid var(--border);
+            padding: 12px 18px; border-radius: 10px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13.5px; color: #e5e7eb; max-width: 100%; overflow-x: auto;
+        }
+        .cmd-box .prompt { color: var(--accent); user-select: none; }
+        .copy-btn {
+            background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+            padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px;
+        }
+        .copy-btn:hover { color: var(--text); }
+
+        /* Sections */
+        section { padding: 64px 0; }
+        .section-head { text-align: center; margin-bottom: 42px; }
+        .section-head h2 { font-size: clamp(26px, 3.6vw, 38px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+        .section-head p { color: var(--muted); max-width: 620px; margin: 0 auto; font-size: 16px; }
+
+        /* Code Tabs */
+        .code-showcase {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); overflow: hidden;
+        }
+        .tabs {
+            display: flex; flex-wrap: wrap; gap: 6px; padding: 14px 16px;
+            background: var(--surface-2); border-bottom: 1px solid var(--border);
+        }
+        .tab-btn {
+            background: transparent; border: 1px solid transparent; color: var(--muted);
+            padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: 13.5px; font-weight: 600;
+        }
+        .tab-btn.active {
+            background: var(--accent-soft); border-color: rgba(255, 45, 32, 0.38); color: #fff;
+        }
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+        pre {
+            margin: 0; padding: 24px; overflow-x: auto;
+            background: var(--code-bg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 13.5px; line-height: 1.7; color: #e2e8f0;
+        }
+
+        /* Comparison Table */
+        .table-wrap {
+            overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius);
+            background: var(--surface);
+        }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+        th, td { padding: 14px 18px; border-bottom: 1px solid var(--border); }
+        th { background: var(--surface-2); color: var(--muted); font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+        tr:last-child td { border-bottom: none; }
+        td.highlight { color: #fff; font-weight: 600; background: rgba(255, 45, 32, 0.06); }
+
+        /* Module Grid */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 22px;
+            transition: border-color 0.15s ease, transform 0.15s ease;
+        }
+        .card:hover { border-color: rgba(255, 45, 32, 0.45); transform: translateY(-2px); }
+        .card-tag {
+            display: inline-block; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            font-size: 12.5px; color: #ff857a; background: var(--accent-soft);
+            padding: 3px 9px; border-radius: 6px; margin-bottom: 10px; font-weight: 600;
+        }
+        .card h3 { font-size: 16px; margin-bottom: 6px; }
+        .card p { font-size: 13.5px; color: var(--muted); }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--border); padding: 40px 0;
+            text-align: center; color: var(--muted); font-size: 14px;
+        }
+        footer a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+        @media (max-width: 720px) {
+            .nav-links a { display: none; }
+            .hero { padding: 56px 0 40px; }
+        }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="container nav-inner">
+        <a href="#" class="brand">
+            <span class="brand-mark">L</span>
+            <span>Larava</span>
+        </a>
+        <div class="nav-links">
+            <a href="#code" data-i18n="nav_code">代码示例</a>
+            <a href="#compare" data-i18n="nav_compare">生态对比</a>
+            <a href="#modules" data-i18n="nav_modules">12 大模块</a>
+            <a href="#quickstart" data-i18n="nav_start">快速上手</a>
+            <a href="https://github.com/Nicksxs/larava" target="_blank" rel="noopener">GitHub</a>
+            <button class="lang-btn" id="langToggle">EN</button>
+        </div>
+    </div>
+</nav>
+
+<header class="hero container">
+    <div class="pill" data-i18n="hero_pill">Java 21+ · Virtual Threads · 零 Spring 依赖 · MIT 开源</div>
+    <h1 data-i18n-html="hero_title">属于 <span>Java 21</span> 的 Laravel 全栈框架</h1>
+    <p data-i18n="hero_desc">
+        对标 Laravel Rust (Tokio + Axum) 与 Laravel Go (net/http + Goroutines)，Larava 直接构建在 JDK 原生 HttpServer 与 Java 21 虚拟线程之上——无繁重注解魔法，自带路由、校验、迁移、JWT、队列、Blade、Inertia 与 Artisan CLI。
+    </p>
+    <div class="cta-row">
+        <a href="#quickstart" class="btn btn-primary" data-i18n="cta_start">30 秒快速开始</a>
+        <a href="https://github.com/Nicksxs/larava" target="_blank" rel="noopener" class="btn btn-secondary">
+            GitHub · Nicksxs/larava
+        </a>
+    </div>
+    <div class="cmd-box">
+        <span class="prompt">$</span>
+        <code id="cloneCmd">git clone https://github.com/Nicksxs/larava.git &amp;&amp; cd larava &amp;&amp; mvn clean test</code>
+        <button class="copy-btn" id="copyBtn" data-i18n="copy">复制</button>
+    </div>
+</header>
+
+<section id="code" class="container">
+    <div class="section-head">
+        <h2 data-i18n="code_title">熟悉的 Laravel 优雅体验，原生 Java 21 编写</h2>
+        <p data-i18n="code_sub">零隐式反射扫描，显式清晰，人类开发者与 AI 编程助手都能一眼看懂。</p>
+    </div>
+    <div class="code-showcase">
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="routing" data-i18n="tab_routing">路由与校验</button>
+            <button class="tab-btn" data-tab="db" data-i18n="tab_db">数据库与迁移</button>
+            <button class="tab-btn" data-tab="auth" data-i18n="tab_auth">JWT 与 Gate 权限</button>
+            <button class="tab-btn" data-tab="queue" data-i18n="tab_queue">虚拟线程队列与定时任务</button>
+            <button class="tab-btn" data-tab="testing" data-i18n="tab_testing">链式测试</button>
+        </div>
+
+        <div class="tab-panel active" id="tab-routing">
+<pre><code>Router router = new Router();
+router.use(new CorsMiddleware());
+
+// Web 路由：Blade 模板 &amp; Inertia.js SPA 协议
+router.web(List.of(new SessionMiddleware(sessionStore)), web -&gt; {
+    web.get("/", req -&gt; Response.html(blade.render("home", Map.of("appName", "Larava"))));
+    web.get("/dashboard", req -&gt; Response.inertia(req, "Dashboard", Map.of("count", 42), "Dashboard"));
+});
+
+// API 路由：Laravel 风格校验，失败自动返回 HTTP 422 JSON
+router.api(api -&gt; {
+    api.post("/posts", req -&gt; {
+        Map&lt;String, Object&gt; data = req.validate(Map.of(
+            "title", "required|string|min:3|max:160",
+            "body",  "required|string|min:5"
+        ));
+        return Response.created(Map.of("id", posts.create(data)));
+    }).name("api.posts.store");
+});
+
+// 启动 Java 21 Virtual Threads HTTP Server
+new LaravaServer(router, 8080).start();</code></pre>
+        </div>
+
+        <div class="tab-panel" id="tab-db">
+<pre><code>// Schema &amp; Blueprint 可逆迁移
+schema.create("posts", table -&gt; {
+    table.id();
+    table.bigInteger("user_id");
+    table.string("title");
+    table.text("body");
+    table.bool("published").defaultValue(true);
+    table.timestamps();
+});
+
+// 全参数化 Fluent QueryBuilder + 分页
+Page&lt;Row&gt; page = db.table("posts")
+        .where("published", 1)
+        .orderBy("id", "desc")
+        .paginate(1, 10);
+
+// 事务自动提交 / 异常自动回滚
+db.transaction(tx -&gt; {
+    long id = tx.table("posts").insertGetId(Map.of("user_id", 1, "title", "Hello", "body", "Larava"));
+    return id;
+});</code></pre>
+        </div>
+
+        <div class="tab-panel" id="tab-auth">
+<pre><code>// PBKDF2 密码哈希 + 零依赖 HS256 JWT + AES-256-GCM Crypt
+String hash = Hash.make("secret123");
+boolean valid = Hash.check("secret123", hash);
+
+JwtTokenManager jwt = new JwtTokenManager(appKey);
+String token = jwt.issue(user.authId(), Duration.ofHours(24), Map.of("email", user.email()));
+
+// Gate RBAC 与资源归属鉴权（不通过自动返回 HTTP 403）
+Gate gate = new Gate();
+gate.define("manage-post", (user, post) -&gt;
+        user.roles().contains("admin") || user.authId().equals(String.valueOf(((Post) post).userId())));
+
+gate.authorize(currentUser, "manage-post", existingPost);</code></pre>
+        </div>
+
+        <div class="tab-panel" id="tab-queue">
+<pre><code>// Java 21 虚拟线程异步队列：支持重试、退避、延时与死信追踪
+try (VirtualThreadQueue queue = new VirtualThreadQueue()) {
+    queue.dispatch(() -&gt; mailer.send(MailMessage.create()
+            .from("welcome@larava.dev")
+            .to("alice@larava.dev")
+            .subject("Welcome to Larava!")
+            .text("Built with Java 21 Virtual Threads.")));
+}
+
+// 5 字段 Cron 定时任务调度器
+Scheduler scheduler = new Scheduler();
+scheduler.call("daily-cleanup", () -&gt; cache.flush()).dailyAt(3, 30);
+scheduler.call("heartbeat", () -&gt; log.info("alive")).everyFiveMinutes();</code></pre>
+        </div>
+
+        <div class="tab-panel" id="tab-testing">
+<pre><code>// 零网络开销进程内 TestClient，毫秒级跑完端到端集成测试
+TestClient.of(starter.router())
+        .actingAs(alice)
+        .postJson("/api/posts", Map.of(
+                "title", "Introducing Larava",
+                "body", "Laravel DX meets Java 21 Virtual Threads!"
+        ))
+        .assertCreated()
+        .assertJsonPath("data.title", "Introducing Larava");</code></pre>
+        </div>
+    </div>
+</section>
+
+<section id="compare" class="container">
+    <div class="section-head">
+        <h2 data-i18n="cmp_title">Laravel 多语言生态对比</h2>
+        <p data-i18n="cmp_sub">延续 Laravel 家族一致的目录分层与开发体验，充分发挥 Java 21 虚拟线程优势。</p>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th data-i18n="th_dim">能力维度</th>
+                <th>Laravel (PHP)</th>
+                <th>Laravel Rust</th>
+                <th>Laravel Go</th>
+                <th>Larava (Java 21+)</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td data-i18n="row_runtime">并发运行时</td>
+                <td>PHP-FPM / Octane</td>
+                <td>Tokio + Axum</td>
+                <td>net/http + Goroutines</td>
+                <td class="highlight">JDK HttpServer + Virtual Threads</td>
+            </tr>
+            <tr>
+                <td data-i18n="row_routes">路由分层</td>
+                <td>routes/web &amp; api</td>
+                <td>routes/web &amp; api</td>
+                <td>routes/web &amp; api</td>
+                <td class="highlight">router.web() &amp; router.api()</td>
+            </tr>
+            <tr>
+                <td data-i18n="row_db">数据库与迁移</td>
+                <td>Eloquent + Migrations</td>
+                <td>Typed ORM + Migrations</td>
+                <td>DB Models + Migrations</td>
+                <td class="highlight">QueryBuilder + Migrator + ModelRepository</td>
+            </tr>
+            <tr>
+                <td data-i18n="row_view">模板与前端</td>
+                <td>Blade + Inertia.js</td>
+                <td>View + Inertia.js</td>
+                <td>View + Inertia.js</td>
+                <td class="highlight">BladeEngine + Inertia.js Protocol</td>
+            </tr>
+            <tr>
+                <td data-i18n="row_ai">AI 编程友好</td>
+                <td>—</td>
+                <td>Strict Compiler Guardrails</td>
+                <td>Built-in Agent Skills</td>
+                <td class="highlight">Zero-Magic Explicit Wiring + AGENTS.md</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section id="modules" class="container">
+    <div class="section-head">
+        <h2 data-i18n="mod_title">12 个高内聚 Maven 模块</h2>
+        <p data-i18n="mod_sub">按需引入或全栈开箱即用，所有模块均通过 JDK 21 单元测试与全栈集成测试。</p>
+    </div>
+    <div class="grid">
+        <div class="card"><span class="card-tag">larava-core</span><h3>Core &amp; Container</h3><p data-i18n="m_core">显式 IoC 容器、.env 加载器、Config、ServiceProvider、虚拟线程 EventDispatcher。</p></div>
+        <div class="card"><span class="card-tag">larava-http</span><h3>Virtual-Thread HTTP</h3><p data-i18n="m_http">虚拟线程 HttpServer、Router、中间件管道、Session、CORS、限流与统一异常处理。</p></div>
+        <div class="card"><span class="card-tag">larava-validation</span><h3>Validation</h3><p data-i18n="m_val">Laravel 风格管道规则校验与自定义 Lambda 规则，自动输出 HTTP 422 JSON。</p></div>
+        <div class="card"><span class="card-tag">larava-db</span><h3>Database &amp; Migrations</h3><p data-i18n="m_db">参数化 Fluent QueryBuilder、分页、事务、Schema/Blueprint、Migrator、ModelRepository。</p></div>
+        <div class="card"><span class="card-tag">larava-auth</span><h3>Auth &amp; Security</h3><p data-i18n="m_auth">PBKDF2 Hash、AES-256-GCM Crypt、零依赖 HS256 JWT、AuthMiddleware、Gate RBAC。</p></div>
+        <div class="card"><span class="card-tag">larava-queue</span><h3>Queue &amp; Scheduler</h3><p data-i18n="m_queue">VirtualThreadQueue（重试/退避/死信）、SyncQueue、5 字段 Cron 调度器。</p></div>
+        <div class="card"><span class="card-tag">larava-view</span><h3>Blade &amp; Inertia</h3><p data-i18n="m_view">轻量 BladeEngine 模板继承/循环/转义，原生支持 Inertia.js SPA 协议。</p></div>
+        <div class="card"><span class="card-tag">larava-cache</span><h3>Cache &amp; RateLimit</h3><p data-i18n="m_cache">支持 TTL 的 MemoryCacheStore / FileCacheStore、remember 与固定窗口限流。</p></div>
+        <div class="card"><span class="card-tag">larava-mail</span><h3>Mail</h3><p data-i18n="m_mail">链式 MailMessage 构建器，内置 LogMailer 与测试用 ArrayMailer。</p></div>
+        <div class="card"><span class="card-tag">larava-testing</span><h3>Testing DSL</h3><p data-i18n="m_test">零网络开销进程内 TestClient（actingAs / Bearer）与链式 TestResponse 断言。</p></div>
+        <div class="card"><span class="card-tag">larava-cli</span><h3>Artisan CLI</h3><p data-i18n="m_cli">list、route:list、key:generate、migrate* 及 make:controller/model/migration/job 脚手架。</p></div>
+        <div class="card"><span class="card-tag">larava-starter</span><h3>Starter App</h3><p data-i18n="m_starter">完整可运行全栈示例：注册登录、JWT、欢迎邮件队列、文章 CRUD、Gate、Blade、Inertia。</p></div>
+    </div>
+</section>
+
+<section id="quickstart" class="container">
+    <div class="section-head">
+        <h2 data-i18n="qs_title">快速开始 &amp; Artisan CLI</h2>
+        <p data-i18n="qs_sub">需要 JDK 21+ 与 Maven 3.9+，一条命令即可编译、测试并启动开发服务器。</p>
+    </div>
+    <div class="code-showcase">
+<pre><code># 1. 克隆并构建全部 12 个模块（含单元测试与全栈集成测试）
+git clone https://github.com/Nicksxs/larava.git
+cd larava
+mvn clean install
+
+# 2. 查看 Artisan 路由表 &amp; 生成 256-bit APP_KEY
+mvn -pl larava-starter exec:java -Dexec.args="route:list"
+mvn -pl larava-starter exec:java -Dexec.args="key:generate"
+
+# 3. 启动 Java 21 虚拟线程开发服务器（默认 8080 端口）
+mvn -pl larava-starter exec:java -Dexec.args="serve"</code></pre>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <p>
+            <strong>Larava</strong> · Open Source under the <a href="https://github.com/Nicksxs/larava/blob/main/LICENSE" target="_blank" rel="noopener">MIT License</a>
+            · Built by <a href="https://github.com/Nicksxs" target="_blank" rel="noopener">Nicksxs</a>
+            · <a href="https://github.com/Nicksxs/larava" target="_blank" rel="noopener">Star on GitHub</a>
+        </p>
+    </div>
+</footer>
+
+<script>
+    const i18n = {
+        zh: {
+            nav_code: "代码示例", nav_compare: "生态对比", nav_modules: "12 大模块", nav_start: "快速上手",
+            hero_pill: "Java 21+ · Virtual Threads · 零 Spring 依赖 · MIT 开源",
+            hero_title: "属于 <span>Java 21</span> 的 Laravel 全栈框架",
+            hero_desc: "对标 Laravel Rust (Tokio + Axum) 与 Laravel Go (net/http + Goroutines)，Larava 直接构建在 JDK 原生 HttpServer 与 Java 21 虚拟线程之上——无繁重注解魔法，自带路由、校验、迁移、JWT、队列、Blade、Inertia 与 Artisan CLI。",
+            cta_start: "30 秒快速开始", copy: "复制", copied: "已复制",
+            code_title: "熟悉的 Laravel 优雅体验，原生 Java 21 编写",
+            code_sub: "零隐式反射扫描，显式清晰，人类开发者与 AI 编程助手都能一眼看懂。",
+            tab_routing: "路由与校验", tab_db: "数据库与迁移", tab_auth: "JWT 与 Gate 权限", tab_queue: "虚拟线程队列与定时任务", tab_testing: "链式测试",
+            cmp_title: "Laravel 多语言生态对比", cmp_sub: "延续 Laravel 家族一致的目录分层与开发体验，充分发挥 Java 21 虚拟线程优势。",
+            th_dim: "能力维度", row_runtime: "并发运行时", row_routes: "路由分层", row_db: "数据库与迁移", row_view: "模板与前端", row_ai: "AI 编程友好",
+            mod_title: "12 个高内聚 Maven 模块", mod_sub: "按需引入或全栈开箱即用，所有模块均通过 JDK 21 单元测试与全栈集成测试。",
+            m_core: "显式 IoC 容器、.env 加载器、Config、ServiceProvider、虚拟线程 EventDispatcher。",
+            m_http: "虚拟线程 HttpServer、Router、中间件管道、Session、CORS、限流与统一异常处理。",
+            m_val: "Laravel 风格管道规则校验与自定义 Lambda 规则，自动输出 HTTP 422 JSON。",
+            m_db: "参数化 Fluent QueryBuilder、分页、事务、Schema/Blueprint、Migrator、ModelRepository。",
+            m_auth: "PBKDF2 Hash、AES-256-GCM Crypt、零依赖 HS256 JWT、AuthMiddleware、Gate RBAC。",
+            m_queue: "VirtualThreadQueue（重试/退避/死信）、SyncQueue、5 字段 Cron 调度器。",
+            m_view: "轻量 BladeEngine 模板继承/循环/转义，原生支持 Inertia.js SPA 协议。",
+            m_cache: "支持 TTL 的 MemoryCacheStore / FileCacheStore、remember 与固定窗口限流。",
+            m_mail: "链式 MailMessage 构建器，内置 LogMailer 与测试用 ArrayMailer。",
+            m_test: "零网络开销进程内 TestClient（actingAs / Bearer）与链式 TestResponse 断言。",
+            m_cli: "list、route:list、key:generate、migrate* 及 make:controller/model/migration/job 脚手架。",
+            m_starter: "完整可运行全栈示例：注册登录、JWT、欢迎邮件队列、文章 CRUD、Gate、Blade、Inertia。",
+            qs_title: "快速开始 & Artisan CLI", qs_sub: "需要 JDK 21+ 与 Maven 3.9+，一条命令即可编译、测试并启动开发服务器。"
+        },
+        en: {
+            nav_code: "Examples", nav_compare: "Comparison", nav_modules: "12 Modules", nav_start: "Quickstart",
+            hero_pill: "Java 21+ · Virtual Threads · Zero Spring Bloat · MIT Open Source",
+            hero_title: "The Laravel-inspired Framework for <span>Java 21+</span>",
+            hero_desc: "Inspired by Laravel PHP, Laravel Rust (Tokio + Axum), and Laravel Go (net/http + Goroutines), Larava runs directly on JDK HttpServer and Java 21 Virtual Threads—shipping routing, validation, migrations, JWT, queues, Blade, Inertia.js, and Artisan CLI out of the box.",
+            cta_start: "30-Second Quickstart", copy: "Copy", copied: "Copied!",
+            code_title: "Expressive Laravel DX, Written in Idiomatic Java 21",
+            code_sub: "Zero reflection magic or classpath scanning—crystal clear for both humans and AI coding agents.",
+            tab_routing: "Routing & Validation", tab_db: "Database & Migrations", tab_auth: "JWT & Gate RBAC", tab_queue: "Queues & Cron", tab_testing: "Fluent Testing",
+            cmp_title: "Across the Laravel Ecosystem", cmp_sub: "Familiar conventions and batteries-included productivity, tailored for Java 21 Virtual Threads.",
+            th_dim: "Capability", row_runtime: "Concurrency", row_routes: "Route Split", row_db: "DB & Migrations", row_view: "Views & SPA", row_ai: "AI-Agent Ready",
+            mod_title: "12 Focused Maven Modules", mod_sub: "Use the full stack or pick individual modules—100% tested on JDK 21.",
+            m_core: "Explicit IoC Container, .env loader, Config, ServiceProvider, and Virtual-Thread EventDispatcher.",
+            m_http: "Virtual-Thread HttpServer, Router, middleware pipeline, Sessions, CORS, rate limiting, and ExceptionHandler.",
+            m_val: "Pipe-delimited Laravel rules and custom lambdas with automatic HTTP 422 JSON responses.",
+            m_db: "Parameterized Fluent QueryBuilder, pagination, transactions, Schema/Blueprint, Migrator, and ModelRepository.",
+            m_auth: "PBKDF2 Hash, AES-256-GCM Crypt, zero-dependency HS256 JWT, AuthMiddleware, and Gate RBAC.",
+            m_queue: "VirtualThreadQueue with retries, backoff, and dead-letter tracking, plus a 5-field Cron Scheduler.",
+            m_view: "Lightweight BladeEngine (@extends/@section/@if/@foreach) and native Inertia.js protocol support.",
+            m_cache: "MemoryCacheStore & FileCacheStore with TTL, remember(), and fixed-window RateLimiter.",
+            m_mail: "Fluent MailMessage builder with LogMailer and in-memory ArrayMailer for assertions.",
+            m_test: "Zero-overhead in-process TestClient (actingAs / Bearer) and fluent TestResponse assertions.",
+            m_cli: "Artisan CLI: list, route:list, key:generate, migrate*, and make:controller/model/migration/job.",
+            m_starter: "Complete runnable full-stack starter: Auth, JWT, async welcome mail, Post CRUD, Gate, Blade & Inertia.",
+            qs_title: "Quickstart & Artisan CLI", qs_sub: "Requires JDK 21+ and Maven 3.9+. Build, test, and serve in seconds."
+        }
+    };
+
+    let lang = "zh";
+    function applyLang(next) {
+        lang = next;
+        document.documentElement.lang = lang === "zh" ? "zh-CN" : "en";
+        document.getElementById("langToggle").textContent = lang === "zh" ? "EN" : "中文";
+        document.querySelectorAll("[data-i18n]").forEach(el => {
+            const key = el.getAttribute("data-i18n");
+            if (i18n[lang][key]) el.textContent = i18n[lang][key];
+        });
+        document.querySelectorAll("[data-i18n-html]").forEach(el => {
+            const key = el.getAttribute("data-i18n-html");
+            if (i18n[lang][key]) el.innerHTML = i18n[lang][key];
+        });
+    }
+    document.getElementById("langToggle").addEventListener("click", () => applyLang(lang === "zh" ? "en" : "zh"));
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+            btn.classList.add("active");
+            document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        });
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+        navigator.clipboard.writeText(document.getElementById("cloneCmd").textContent);
+        const btn = document.getElementById("copyBtn");
+        btn.textContent = i18n[lang].copied;
+        setTimeout(() => btn.textContent = i18n[lang].copy, 1500);
+    });
+</script>
+</body>
+</html>

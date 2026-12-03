@@ -4,7 +4,7 @@
 [![Virtual Threads](https://img.shields.io/badge/Concurrency-Virtual%20Threads-blue.svg)](https://openjdk.org/jeps/444)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
-[English Documentation](./README_EN.md)
+[官网简介](https://nicksxs.github.io/larava/) · [English Documentation](./README_EN.md)
 
 **Larava** 是面向 **Java 21+** 的全栈、开箱即用（Batteries-Included）Web 框架，灵感来自 **Laravel PHP**、**Laravel Rust** 与 **Laravel Go**。
 
