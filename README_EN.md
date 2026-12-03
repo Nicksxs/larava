@@ -4,7 +4,7 @@
 [![Virtual Threads](https://img.shields.io/badge/Concurrency-Virtual%20Threads-blue.svg)](https://openjdk.org/jeps/444)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
 
-[Website](https://nicksxs.github.io/larava/) · [中文文档](./README.md)
+[Website](https://nicksxs.me/larava/) · [中文文档](./README.md)
 
 **Larava** is a batteries-included, Laravel-inspired full-stack web framework built from the ground up for **Java 21+** and **Virtual Threads**.
 
